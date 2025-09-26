@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Reminder System</title>
+    
+    <style>
+        /* General Styling */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* Main Container */
+        .container {
+            background-color: #ffffff;
+            padding: 25px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #1a2a4c;
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            margin-top: 30px;
+            text-align: left;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        /* Form Styling */
+        #reminder-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box; /* Important for padding */
+            font-size: 1rem;
+        }
+
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            background-color: #007bff;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        /* Reminder List */
+        #reminder-list {
+            list-style: none;
+            padding: 0;
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        #reminder-list li {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border-left: 4px solid #007bff;
+            font-size: 0.95rem;
+        }
+
+        #reminder-list li strong {
+            display: block;
+            color: #1a2a4c;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Email Reminder ⏰</h1>
+        <form id="reminder-form">
+            <input type="email" id="email" placeholder="Recipient's Email" required>
+            <input type="text" id="subject" placeholder="Subject" required>
+            <input type="datetime-local" id="datetime" required>
+            <button type="submit">Set Reminder</button>
+        </form>
+        
+        <h2>Scheduled Reminders</h2>
+        <ul id="reminder-list">
+            </ul>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const reminderForm = document.getElementById('reminder-form');
+            const reminderList = document.getElementById('reminder-list');
+
+            // Load existing reminders from localStorage when the page loads
+            loadReminders();
+
+            // Event listener for form submission
+            reminderForm.addEventListener('submit', (e) => {
+                e.preventDefault(); // Prevent page from reloading
+
+                // Get values from form inputs
+                const email = document.getElementById('email').value;
+                const subject = document.getElementById('subject').value;
+                const datetime = document.getElementById('datetime').value;
+
+                // Create a unique ID for the reminder based on timestamp
+                const reminder = {
+                    id: Date.now(),
+                    email,
+                    subject,
+                    datetime,
+                };
+
+                addReminder(reminder);
+                reminderForm.reset(); // Clear the form
+            });
+
+            function addReminder(reminder) {
+                // Get existing reminders or initialize an empty array
+                const reminders = JSON.parse(localStorage.getItem('reminders')) || [];
+                reminders.push(reminder);
+                // Save back to localStorage
+                localStorage.setItem('reminders', JSON.stringify(reminders));
+                displayReminders();
+            }
+
+            function displayReminders() {
+                reminderList.innerHTML = ''; // Clear the current list
+                const reminders = JSON.parse(localStorage.getItem('reminders')) || [];
+
+                reminders.forEach(reminder => {
+                    const li = document.createElement('li');
+                    const reminderTime = new Date(reminder.datetime);
+                    
+                    // Format date for better readability
+                    const formattedDate = reminderTime.toLocaleString('en-US', {
+                        year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+                    });
+
+                    li.innerHTML = `
+                        <strong>To: ${reminder.email}</strong>
+                        Subject: ${reminder.subject}<br>
+                        Scheduled for: ${formattedDate}
+                    `;
+                    reminderList.appendChild(li);
+                });
+            }
+
+            function loadReminders() {
+                displayReminders();
+            }
+
+            function checkReminders() {
+                let reminders = JSON.parse(localStorage.getItem('reminders')) || [];
+                const now = new Date();
+
+                reminders.forEach(reminder => {
+                    const reminderTime = new Date(reminder.datetime);
+                    if (now >= reminderTime) {
+                        // Trigger the "email" (in this case, an alert)
+                        alert(Reminder! 📧\n\nTo: ${reminder.email}\nSubject: ${reminder.subject});
+                        
+                        // Remove the reminder from the array
+                        reminders = reminders.filter(r => r.id !== reminder.id);
+                    }
+                });
+                
+                // Update localStorage with the triggered reminder removed
+                localStorage.setItem('reminders', JSON.stringify(reminders));
+                displayReminders(); // Refresh the list UI
+            }
+
+            // Check for due reminders every 5 seconds
+            setInterval(checkReminders, 5000);
+        });
+    </script>
+</body>
+</html>
